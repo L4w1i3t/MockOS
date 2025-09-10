@@ -1,0 +1,173 @@
+{
+    "folders": [
+        {
+            "name": "MockOS",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "cmake.buildDirectory": "${workspaceFolder}/build",
+        "cmake.generator": "Visual Studio 17 2022",
+        "cmake.platform": "x64",
+        "cmake.buildType": "Debug",
+        "cmake.configureOnOpen": true,
+        "cmake.buildBeforeRun": true,
+        
+        "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+        "C_Cpp.default.cppStandard": "c++20",
+        "C_Cpp.default.intelliSenseMode": "windows-msvc-x64",
+        
+        "files.associations": {
+            "*.hpp": "cpp",
+            "*.cpp": "cpp",
+            "*.h": "cpp",
+            "*.c": "cpp"
+        },
+        
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.rulers": [100],
+        
+        "files.exclude": {
+            "**/build/**": true,
+            "**/.git": true,
+            "**/.vscode": false
+        },
+        
+        "search.exclude": {
+            "**/build/**": true,
+            "**/.git": true
+        }
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "Build MockOS (Debug)",
+                "type": "shell",
+                "command": "${workspaceFolder}/build.ps1",
+                "args": ["-BuildType", "Debug"],
+                "group": {
+                    "kind": "build",
+                    "isDefault": true
+                },
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": false,
+                    "panel": "shared"
+                },
+                "problemMatcher": "$msCompile"
+            },
+            {
+                "label": "Build MockOS (Release)",
+                "type": "shell",
+                "command": "${workspaceFolder}/build.ps1",
+                "args": ["-BuildType", "Release"],
+                "group": "build",
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": false,
+                    "panel": "shared"
+                },
+                "problemMatcher": "$msCompile"
+            },
+            {
+                "label": "Build and Test",
+                "type": "shell",
+                "command": "${workspaceFolder}/build.ps1",
+                "args": ["-BuildType", "Debug", "-Test"],
+                "group": "test",
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": false,
+                    "panel": "shared"
+                },
+                "problemMatcher": "$msCompile"
+            },
+            {
+                "label": "Clean Build",
+                "type": "shell",
+                "command": "${workspaceFolder}/build.ps1",
+                "args": ["-Clean", "-BuildType", "Debug"],
+                "group": "build",
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": false,
+                    "panel": "shared"
+                }
+            },
+            {
+                "label": "Run MockOS",
+                "type": "shell",
+                "command": "${workspaceFolder}/build/Debug/mockos.exe",
+                "args": ["--debug"],
+                "group": "none",
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": true,
+                    "panel": "new"
+                },
+                "dependsOn": "Build MockOS (Debug)"
+            }
+        ]
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "Debug MockOS",
+                "type": "cppvsdbg",
+                "request": "launch",
+                "program": "${workspaceFolder}/build/Debug/mockos.exe",
+                "args": ["--debug"],
+                "stopAtEntry": false,
+                "cwd": "${workspaceFolder}",
+                "environment": [],
+                "console": "externalTerminal",
+                "preLaunchTask": "Build MockOS (Debug)"
+            },
+            {
+                "name": "Debug MockOS (No UI)",
+                "type": "cppvsdbg",
+                "request": "launch",
+                "program": "${workspaceFolder}/build/Debug/mockos.exe",
+                "args": ["--debug", "--no-ui"],
+                "stopAtEntry": false,
+                "cwd": "${workspaceFolder}",
+                "environment": [],
+                "console": "integratedTerminal",
+                "preLaunchTask": "Build MockOS (Debug)"
+            },
+            {
+                "name": "Debug Tests",
+                "type": "cppvsdbg",
+                "request": "launch",
+                "program": "${workspaceFolder}/build/Debug/mockos_tests.exe",
+                "args": ["--gtest_break_on_failure"],
+                "stopAtEntry": false,
+                "cwd": "${workspaceFolder}",
+                "environment": [],
+                "console": "integratedTerminal",
+                "preLaunchTask": "Build and Test"
+            }
+        ]
+    },
+    "extensions": {
+        "recommendations": [
+            "ms-vscode.cpptools",
+            "ms-vscode.cmake-tools",
+            "ms-vscode.powershell",
+            "ms-vscode.cpptools-extension-pack",
+            "jeff-hykin.better-cpp-syntax",
+            "cschlosser.doxdocgen",
+            "twxs.cmake",
+            "ms-vscode.hexeditor"
+        ]
+    }
+}
