@@ -8,6 +8,7 @@ lib/
 *.dylib
 *.a
 *.lib
+.gitignore
 
 # CMake
 CMakeCache.txt

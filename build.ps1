@@ -86,54 +86,42 @@ if ([string]::IsNullOrEmpty($Generator)) {
         Write-Info "Added MSYS2 to PATH: $msys2Path"
     }
     
-    # Check for Visual Studio first
-    $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-    if (Test-Path $vsWhere) {
-        $vsInstallations = & $vsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-        if ($vsInstallations) {
-            $Generator = "Visual Studio 17 2022"
-            Write-Info "Auto-detected: Visual Studio 2022"
+    # Check for MSYS2/MinGW first (preferred)
+    # Check for mingw32-make.exe specifically (this is what MSYS2 installs)
+    $msys2Paths = @(
+        "C:\msys64\mingw64\bin",
+        "C:\msys64\usr\bin",
+        "${env:ProgramFiles}\msys64\mingw64\bin",
+        "${env:ProgramFiles}\msys64\usr\bin"
+    )
+    
+    $makeFound = $false
+    foreach ($path in $msys2Paths) {
+        # Check for mingw32-make.exe (the actual executable MSYS2 installs)
+        if (Test-Path "$path\mingw32-make.exe") {
+            $env:PATH = "$path;$env:PATH"
+            $makeFound = $true
+            Write-Info "Found mingw32-make.exe in: $path"
+            break
+        }
+        # Also check for standard make.exe
+        if (Test-Path "$path\make.exe") {
+            $env:PATH = "$path;$env:PATH"
+            $makeFound = $true
+            Write-Info "Found make.exe in: $path"
+            break
         }
     }
     
-    # If no Visual Studio, check for MSYS2/MinGW
-    if ([string]::IsNullOrEmpty($Generator)) {
-        # Check for mingw32-make.exe specifically (this is what MSYS2 installs)
-        $msys2Paths = @(
-            "C:\msys64\mingw64\bin",
-            "C:\msys64\usr\bin",
-            "${env:ProgramFiles}\msys64\mingw64\bin",
-            "${env:ProgramFiles}\msys64\usr\bin"
-        )
-        
-        $makeFound = $false
-        foreach ($path in $msys2Paths) {
-            # Check for mingw32-make.exe (the actual executable MSYS2 installs)
-            if (Test-Path "$path\mingw32-make.exe") {
-                $env:PATH = "$path;$env:PATH"
-                $makeFound = $true
-                Write-Info "Found mingw32-make.exe in: $path"
-                break
+    if ($makeFound) {
+        try {
+            $gccVersion = gcc --version 2>$null | Select-Object -First 1
+            if ($gccVersion) {
+                $Generator = "MinGW Makefiles"
+                Write-Info "Auto-detected: GCC with MinGW Makefiles"
+                Write-Info "GCC Version: $gccVersion"
             }
-            # Also check for standard make.exe
-            if (Test-Path "$path\make.exe") {
-                $env:PATH = "$path;$env:PATH"
-                $makeFound = $true
-                Write-Info "Found make.exe in: $path"
-                break
-            }
-        }
-        
-        if ($makeFound) {
-            try {
-                $gccVersion = gcc --version 2>$null | Select-Object -First 1
-                if ($gccVersion) {
-                    $Generator = "MinGW Makefiles"
-                    Write-Info "Auto-detected: GCC with MinGW Makefiles"
-                    Write-Info "GCC Version: $gccVersion"
-                }
-            } catch { }
-        }
+        } catch { }
     }
     
     # Check for Ninja as alternative
@@ -163,63 +151,39 @@ if ([string]::IsNullOrEmpty($Generator)) {
     if ([string]::IsNullOrEmpty($Generator)) {
         Write-Error "No suitable build system found"
         Write-Info "Please install one of:"
-        Write-Info "  1. Visual Studio Community 2022"
-        Write-Info "  2. MSYS2 with MinGW-w64 (ensure it's in PATH)"
-        Write-Info "  3. Ninja build system"
+        Write-Info "  1. MSYS2 with MinGW-w64 (recommended for Windows)"
+        Write-Info "     Download: https://www.msys2.org/"
+        Write-Info "  2. WSL with build-essential (alternative for Windows)"
+        Write-Info "  3. Native Linux GCC/Clang with make or ninja"
         exit 1
     }
 }
 
 # Verify compiler availability
 try {
-    if ($Generator -like "*Visual Studio*") {
-        # Check for Visual Studio
-        $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-        if (Test-Path $vsWhere) {
-            $vsInstallations = & $vsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-            if ($vsInstallations) {
-                Write-Info "Found Visual Studio installation: $vsInstallations"
-            } else {
-                Write-Error "Visual Studio with C++ tools not found"
-                Write-Info "Please install one of the following:"
-                Write-Info "  1. Visual Studio Community 2022 with 'Desktop development with C++' workload"
-                Write-Info "     Download: https://visualstudio.microsoft.com/vs/community/"
-                Write-Info "  2. Build Tools for Visual Studio 2022 with 'C++ build tools' workload"
-                Write-Info "     Download: https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022"
-                Write-Info "  3. Run: .\check-environment.ps1 to see what's installed"
-                exit 1
-            }
+    # Check for GCC or Clang
+    try {
+        $gccVersion = gcc --version 2>$null | Select-Object -First 1
+        if ($gccVersion) {
+            Write-Info "Found GCC: $gccVersion"
         } else {
-            Write-Error "Visual Studio Installer not found"
-            Write-Info "Please install Visual Studio Community 2022 or Build Tools for Visual Studio 2022"
-            Write-Info "Download: https://visualstudio.microsoft.com/downloads/"
-            exit 1
+            throw "GCC not found"
         }
-    } elseif ($Generator -like "*MinGW*" -or $Generator -like "*Ninja*") {
-        # Check for GCC or Clang
+    } catch {
         try {
-            $gccVersion = gcc --version 2>$null | Select-Object -First 1
-            if ($gccVersion) {
-                Write-Info "Found GCC: $gccVersion"
+            $clangVersion = clang --version 2>$null | Select-Object -First 1
+            if ($clangVersion) {
+                Write-Info "Found Clang: $clangVersion"
             } else {
-                throw "GCC not found"
+                throw "Clang not found"
             }
         } catch {
-            try {
-                $clangVersion = clang --version 2>$null | Select-Object -First 1
-                if ($clangVersion) {
-                    Write-Info "Found Clang: $clangVersion"
-                } else {
-                    throw "Clang not found"
-                }
-            } catch {
-                Write-Error "No suitable C++ compiler found (GCC, Clang, or MSVC)"
-                Write-Info "Please install one of:"
-                Write-Info "  1. Visual Studio Community 2022 with C++ tools"
-                Write-Info "  2. MinGW-w64 via MSYS2 (https://www.msys2.org/)"
-                Write-Info "  3. Clang/LLVM (https://llvm.org/)"
-                exit 1
-            }
+            Write-Error "No suitable C++ compiler found (GCC or Clang)"
+            Write-Info "Please install one of:"
+            Write-Info "  1. MinGW-w64 via MSYS2 (https://www.msys2.org/)"
+            Write-Info "  2. Clang/LLVM (https://llvm.org/)"
+            Write-Info "  3. GCC on Linux/WSL (sudo apt install build-essential)"
+            exit 1
         }
     }
 } catch {

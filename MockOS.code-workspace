@@ -7,15 +7,14 @@
     ],
     "settings": {
         "cmake.buildDirectory": "${workspaceFolder}/build",
-        "cmake.generator": "Visual Studio 17 2022",
-        "cmake.platform": "x64",
+        "cmake.generator": "MinGW Makefiles",
         "cmake.buildType": "Debug",
         "cmake.configureOnOpen": true,
         "cmake.buildBeforeRun": true,
         
         "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
         "C_Cpp.default.cppStandard": "c++20",
-        "C_Cpp.default.intelliSenseMode": "windows-msvc-x64",
+        "C_Cpp.default.intelliSenseMode": "gcc-x64",
         
         "files.associations": {
             "*.hpp": "cpp",
@@ -104,7 +103,7 @@
             {
                 "label": "Run MockOS",
                 "type": "shell",
-                "command": "${workspaceFolder}/build/Debug/mockos.exe",
+                "command": "${workspaceFolder}/build/bin/mockos.exe",
                 "args": ["--debug"],
                 "group": "none",
                 "presentation": {
@@ -122,39 +121,29 @@
         "configurations": [
             {
                 "name": "Debug MockOS",
-                "type": "cppvsdbg",
+                "type": "cppdbg",
                 "request": "launch",
-                "program": "${workspaceFolder}/build/Debug/mockos.exe",
+                "program": "${workspaceFolder}/build/bin/mockos.exe",
                 "args": ["--debug"],
                 "stopAtEntry": false,
                 "cwd": "${workspaceFolder}",
-                "environment": [],
-                "console": "externalTerminal",
+                "externalConsole": false,
+                "MIMode": "gdb",
+                "miDebuggerPath": "gdb.exe",
                 "preLaunchTask": "Build MockOS (Debug)"
             },
             {
                 "name": "Debug MockOS (No UI)",
-                "type": "cppvsdbg",
+                "type": "cppdbg",
                 "request": "launch",
-                "program": "${workspaceFolder}/build/Debug/mockos.exe",
+                "program": "${workspaceFolder}/build/bin/mockos.exe",
                 "args": ["--debug", "--no-ui"],
                 "stopAtEntry": false,
                 "cwd": "${workspaceFolder}",
-                "environment": [],
-                "console": "integratedTerminal",
+                "externalConsole": false,
+                "MIMode": "gdb",
+                "miDebuggerPath": "gdb.exe",
                 "preLaunchTask": "Build MockOS (Debug)"
-            },
-            {
-                "name": "Debug Tests",
-                "type": "cppvsdbg",
-                "request": "launch",
-                "program": "${workspaceFolder}/build/Debug/mockos_tests.exe",
-                "args": ["--gtest_break_on_failure"],
-                "stopAtEntry": false,
-                "cwd": "${workspaceFolder}",
-                "environment": [],
-                "console": "integratedTerminal",
-                "preLaunchTask": "Build and Test"
             }
         ]
     },

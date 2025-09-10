@@ -1,5 +1,5 @@
 # Check Development Environment
-# This script checks what development tools are available
+# This script checks what development tools are available for MockOS
 
 param(
     [switch]$ShowAll
@@ -20,22 +20,18 @@ function Test-Command($Command) {
     }
 }
 
-function Test-VSInstallation {
-    $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-    if (Test-Path $vsWhere) {
-        try {
-            $installations = & $vsWhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-            return $installations.Count -gt 0
-        } catch {
-            return $false
+function Test-MSYS2 {
+    $msys2Paths = @(
+        "C:\msys64\mingw64\bin\gcc.exe",
+        "${env:ProgramFiles}\msys64\mingw64\bin\gcc.exe"
+    )
+    
+    foreach ($path in $msys2Paths) {
+        if (Test-Path $path) {
+            return $true
         }
     }
     return $false
-}
-
-function Test-BuildTools {
-    $buildTools = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC"
-    return Test-Path $buildTools
 }
 
 Write-Host "MockOS Development Environment Check" -ForegroundColor Cyan
@@ -62,15 +58,7 @@ if ($hasGit -and $ShowAll) {
     } catch { }
 }
 
-# Check Visual Studio
-$hasVS = Test-VSInstallation
-Write-Status "Visual Studio with C++ tools" $hasVS
-
-# Check Build Tools
-$hasBuildTools = Test-BuildTools
-Write-Status "Visual Studio Build Tools" $hasBuildTools
-
-# Check alternative compilers
+# Check compilers
 $hasGCC = Test-Command "gcc"
 Write-Status "GCC Compiler" $hasGCC
 if ($hasGCC -and $ShowAll) {
@@ -89,6 +77,27 @@ if ($hasClang -and $ShowAll) {
     } catch { }
 }
 
+# Check Clang
+$hasClang = Test-Command "clang"
+Write-Status "Clang Compiler" $hasClang
+if ($hasClang -and $ShowAll) {
+    try {
+        $clangVersion = (clang --version | Select-Object -First 1)
+        Write-Host "  Version: $clangVersion" -ForegroundColor Gray
+    } catch { }
+}
+
+# Check MSYS2
+$hasMSYS2 = Test-MSYS2
+Write-Status "MSYS2 MinGW64" $hasMSYS2
+
+# Check Make
+$hasMake = Test-Command "make"
+if (-not $hasMake) {
+    $hasMake = Test-Command "mingw32-make"
+}
+Write-Status "Make Build System" $hasMake
+
 # Check PowerShell
 $psVersion = $PSVersionTable.PSVersion
 Write-Status "PowerShell $psVersion" $true
@@ -104,14 +113,19 @@ if (-not $hasGit) {
     Write-Host "- Install Git from https://git-scm.com/downloads" -ForegroundColor Yellow
 }
 
-if (-not $hasVS -and -not $hasBuildTools -and -not $hasGCC -and -not $hasClang) {
-    Write-Host "- Install Visual Studio Community 2022 with C++ tools" -ForegroundColor Yellow
-    Write-Host "  OR install Build Tools for Visual Studio 2022" -ForegroundColor Yellow
-    Write-Host "  OR install MinGW-w64 via MSYS2" -ForegroundColor Yellow
+if (-not $hasGCC -and -not $hasClang) {
+    Write-Host "- Install MSYS2 with MinGW-w64 from https://www.msys2.org/" -ForegroundColor Yellow
+    Write-Host "  Then run: pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake" -ForegroundColor Yellow
+    Write-Host "- Or install Clang from https://llvm.org/" -ForegroundColor Yellow
+    Write-Host "- Or use WSL with: sudo apt install build-essential cmake" -ForegroundColor Yellow
 }
 
-$hasCompiler = $hasVS -or $hasBuildTools -or $hasGCC -or $hasClang
-$canBuild = $hasCMake -and $hasCompiler
+if (-not $hasMake) {
+    Write-Host "- Install make via MSYS2: pacman -S mingw-w64-x86_64-make" -ForegroundColor Yellow
+}
+
+$hasCompiler = $hasGCC -or $hasClang
+$canBuild = $hasCMake -and $hasCompiler -and $hasMake
 
 Write-Host
 if ($canBuild) {

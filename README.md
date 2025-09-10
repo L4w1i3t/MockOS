@@ -35,17 +35,44 @@ MockOS/
 
 ### Prerequisites
 
-- C++20 compatible compiler (GCC 10+, Clang 11+, MSVC 2019+)
+- C++20 compatible compiler (GCC 10+, Clang 11+)
 - CMake 3.16+
 - Git
+- Make or Ninja build system
 
 ### Building
 
+#### Windows (MSYS2/MinGW)
 ```bash
+# Using the automated build script
+./build.ps1
+
+# Or manually:
+mkdir build
+cd build
+cmake .. -G "MinGW Makefiles"
+mingw32-make -j$(nproc)
+```
+
+#### Linux/WSL
+```bash
+# Install dependencies (Ubuntu/Debian)
+sudo apt update
+sudo apt install build-essential cmake git
+
+# Build
 mkdir build
 cd build
 cmake ..
 make -j$(nproc)
+```
+
+#### Cross-platform Manual Build
+```bash
+mkdir build
+cd build
+cmake ..
+cmake --build . --parallel
 ```
 
 ### Running

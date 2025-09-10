@@ -31,13 +31,14 @@ MockOS/
 ### Prerequisites
 
 1. **C++20 Compiler**
-   - Windows: Visual Studio 2019/2022 with C++ tools
+   - Windows: MSYS2 with MinGW-w64 (recommended) or WSL
    - Linux: GCC 10+ or Clang 11+
    - macOS: Xcode 12+ or Clang 11+
 
 2. **Build Tools**
    - CMake 3.16+
    - Git
+   - Make or Ninja build system
 
 3. **Optional Tools**
    - Google Test (for testing)
@@ -45,7 +46,40 @@ MockOS/
 
 ### Initial Setup
 
-1. Clone the repository:
+#### Windows (MSYS2)
+
+1. **Install MSYS2** from https://www.msys2.org/
+
+2. **Install build tools** in MSYS2 terminal:
+   ```bash
+   pacman -S mingw-w64-x86_64-gcc
+   pacman -S mingw-w64-x86_64-cmake  
+   pacman -S mingw-w64-x86_64-make
+   pacman -S git
+   ```
+
+3. **Clone the repository**:
+   ```bash
+   git clone <repository-url> MockOS
+   cd MockOS
+   ```
+
+#### Linux/WSL
+
+1. **Install dependencies**:
+   ```bash
+   # Ubuntu/Debian
+   sudo apt update
+   sudo apt install build-essential cmake git ninja-build
+   
+   # Fedora/RHEL
+   sudo dnf install gcc-c++ cmake git ninja-build
+   
+   # Arch Linux
+   sudo pacman -S base-devel cmake git ninja
+   ```
+
+2. **Clone the repository**:
    ```bash
    git clone <repository-url> MockOS
    cd MockOS
@@ -138,7 +172,7 @@ MockOS/
 
 #### External Debugging
 - Use GDB/LLDB for native debugging
-- Visual Studio debugger on Windows
+- Built-in MockOS debugger (mdbg) for OS-level debugging
 - Memory sanitizers for debugging
 
 ### 5. Performance Optimization

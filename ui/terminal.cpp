@@ -142,6 +142,18 @@ void Terminal::initialize_builtin_commands() {
                     "Show command history");
     register_command("uname", [this](const std::vector<std::string>& args) { cmd_uname(args); },
                     "Show system information");
+    
+    // Window management commands
+    register_command("maximize", [this](const std::vector<std::string>& args) { cmd_maximize(args); },
+                    "Maximize the MockOS window");
+    register_command("minimize", [this](const std::vector<std::string>& args) { cmd_minimize(args); },
+                    "Minimize the MockOS window");
+    register_command("restore", [this](const std::vector<std::string>& args) { cmd_restore(args); },
+                    "Restore the MockOS window to normal size");
+    register_command("fullscreen", [this](const std::vector<std::string>& args) { cmd_fullscreen(args); },
+                    "Toggle fullscreen mode");
+    register_command("window", [this](const std::vector<std::string>& args) { cmd_window(args); },
+                    "Window management commands (status, borderless, position)");
 }
 
 void Terminal::register_command(const std::string& name, 
